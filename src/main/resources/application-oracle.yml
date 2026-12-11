@@ -3,3 +3,4 @@ portal:
     url: ${PORTAL_ORACLE_URL}
     username: ${PORTAL_ORACLE_USERNAME}
     password: ${PORTAL_ORACLE_PASSWORD}
+    migrate-v32: ${PORTAL_ORACLE_MIGRATE_V32:false}

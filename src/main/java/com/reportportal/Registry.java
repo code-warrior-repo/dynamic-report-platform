@@ -65,7 +65,7 @@ public class Registry {
     }
     public synchronized void deleteSource(String id)throws Exception{
         source(id);if(state.published().values().stream().anyMatch(r->r.report().sourceId().equals(id)))throw new IllegalArgumentException("Disable published reports first");
-        var a=state.sources().stream().filter(s->!s.id().equals(id)).toList();var d=new HashMap<>(state.discovered());d.remove(id);commit(d,state.drafts(),state.published(),state.history(),state.groups(),a,"SOURCE_DELETE",id);
+        var a=state.sources().stream().filter(s->!s.id().equals(id)).toList();var d=new HashMap<>(state.discovered());d.remove(id);var specs=new HashMap<>(state.specifications()==null?Map.<String,JsonNode>of():state.specifications());specs.remove(id);commit(d,state.drafts(),state.published(),state.history(),state.groups(),a,"SOURCE_DELETE",id,specs);
     }
     public void testSource(String id)throws Exception{Source s=source(id);mapper.map(id,json.readTree(remote.spec(s)));}
     public List<Change> refresh(String id)throws Exception {
