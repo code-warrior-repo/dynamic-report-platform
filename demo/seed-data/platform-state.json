@@ -339,7 +339,8 @@
           "quickRanges": true,
           "defaultDays": 30
         }
-      ]
+      ],
+      "defaultFormat": "application/json"
     },
     "customers:customers": {
       "enabled": false,
