@@ -1,0 +1,15 @@
+portal:
+  production: true
+  mock-enabled: false
+  allowed-origins: ${PORTAL_ALLOWED_ORIGINS}
+  admin-password: ${PORTAL_ADMIN_PASSWORD}
+  user-password: ${PORTAL_USER_PASSWORD}
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true
+  forward-headers-strategy: none
+spring:
+  thymeleaf:
+    cache: true

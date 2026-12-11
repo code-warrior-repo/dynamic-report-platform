@@ -1,0 +1,422 @@
+{
+  "discovered": {
+    "orders": [
+      {
+        "id": "orders:orders",
+        "sourceId": "orders",
+        "category": "Order Reports",
+        "name": "Order Detail Report",
+        "description": "Generate detailed order information using selected filters.",
+        "method": "GET",
+        "path": "/mock/orders",
+        "fields": [
+          {
+            "id": "query:customerId",
+            "name": "customerId",
+            "location": "query",
+            "label": "customerId",
+            "type": "TEXT",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "style": "form",
+            "explode": true
+          },
+          {
+            "id": "query:startDate",
+            "name": "startDate",
+            "location": "query",
+            "label": "startDate",
+            "type": "DATE",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "style": "form",
+            "explode": true
+          },
+          {
+            "id": "query:endDate",
+            "name": "endDate",
+            "location": "query",
+            "label": "endDate",
+            "type": "DATE",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "style": "form",
+            "explode": true
+          },
+          {
+            "id": "query:status",
+            "name": "status",
+            "location": "query",
+            "label": "status",
+            "type": "MULTI_SELECT",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "OPEN",
+                  "CLOSED"
+                ]
+              }
+            },
+            "style": "form",
+            "explode": true
+          },
+          {
+            "id": "query:region",
+            "name": "region",
+            "location": "query",
+            "label": "region",
+            "type": "TEXT",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "style": "form",
+            "explode": true
+          },
+          {
+            "id": "query:city",
+            "name": "city",
+            "location": "query",
+            "label": "city",
+            "type": "TEXT",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "style": "form",
+            "explode": true
+          },
+          {
+            "id": "query:orderByDate",
+            "name": "orderByDate",
+            "location": "query",
+            "label": "orderByDate",
+            "type": "CHECKBOX",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "style": "form",
+            "explode": true
+          },
+          {
+            "id": "query:orderByAmount",
+            "name": "orderByAmount",
+            "location": "query",
+            "label": "orderByAmount",
+            "type": "CHECKBOX",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "style": "form",
+            "explode": true
+          }
+        ],
+        "formats": [
+          "text/csv",
+          "application/json"
+        ],
+        "bodyRequired": false
+      }
+    ],
+    "customers": [
+      {
+        "id": "customers:customers",
+        "sourceId": "customers",
+        "category": "Customer Reports",
+        "name": "Customer Summary Report",
+        "description": "Generate customer summary by region.",
+        "method": "POST",
+        "path": "/mock/customers",
+        "fields": [
+          {
+            "id": "body:region",
+            "name": "region",
+            "location": "body",
+            "label": "region",
+            "type": "SELECT",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "EAST",
+                "WEST"
+              ]
+            },
+            "style": "json",
+            "explode": false
+          },
+          {
+            "id": "body:customerIds",
+            "name": "customerIds",
+            "location": "body",
+            "label": "customerIds",
+            "type": "ARRAY",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "style": "json",
+            "explode": false
+          },
+          {
+            "id": "body:active",
+            "name": "active",
+            "location": "body",
+            "label": "active",
+            "type": "CHECKBOX",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "style": "json",
+            "explode": false
+          }
+        ],
+        "formats": [
+          "text/csv"
+        ],
+        "bodyRequired": true
+      }
+    ]
+  },
+  "drafts": {
+    "orders:orders": {
+      "enabled": false,
+      "name": "Order Detail Report",
+      "category": "Order Reports",
+      "description": "Generate detailed order information using selected filters.",
+      "groups": [
+        {
+          "id": "filters",
+          "label": "Report Filters",
+          "order": 10,
+          "columns": 2
+        },
+        {
+          "id": "sorting",
+          "label": "Order By",
+          "order": 90,
+          "columns": 3
+        }
+      ],
+      "fields": {
+        "query:customerId": {
+          "label": "Customer ID",
+          "type": "COMBOBOX",
+          "required": false,
+          "visible": true,
+          "order": 10,
+          "groupId": "filters",
+          "defaultValue": null,
+          "lookup": {
+            "path": "/mock/customer-options",
+            "valueKey": "id",
+            "labelKey": "name",
+            "cacheSeconds": 60,
+            "dependencies": {}
+          }
+        },
+        "query:startDate": {
+          "label": "Start Date",
+          "type": "DATE",
+          "required": true,
+          "visible": true,
+          "order": 20,
+          "groupId": "filters",
+          "defaultValue": null,
+          "lookup": null
+        },
+        "query:endDate": {
+          "label": "endDate",
+          "type": "DATE",
+          "required": false,
+          "visible": true,
+          "order": 30,
+          "groupId": "filters",
+          "defaultValue": null,
+          "lookup": null
+        },
+        "query:status": {
+          "label": "Order Status",
+          "type": "MULTI_SELECT",
+          "required": false,
+          "visible": true,
+          "order": 40,
+          "groupId": "filters",
+          "defaultValue": null,
+          "lookup": null
+        },
+        "query:region": {
+          "label": "Region",
+          "type": "SELECT",
+          "required": false,
+          "visible": true,
+          "order": 50,
+          "groupId": "filters",
+          "defaultValue": null,
+          "lookup": {
+            "path": "/mock/regions",
+            "valueKey": "id",
+            "labelKey": "name",
+            "sourceId": null,
+            "responsePointer": "",
+            "dependencies": {},
+            "cacheSeconds": 60
+          }
+        },
+        "query:city": {
+          "label": "City",
+          "type": "SELECT",
+          "required": false,
+          "visible": true,
+          "order": 60,
+          "groupId": "filters",
+          "defaultValue": null,
+          "lookup": {
+            "path": "/mock/cities",
+            "valueKey": "id",
+            "labelKey": "name",
+            "sourceId": null,
+            "responsePointer": "/data",
+            "dependencies": {
+              "region": "query:region"
+            },
+            "cacheSeconds": 60
+          }
+        },
+        "query:orderByDate": {
+          "label": "Date",
+          "type": "CHECKBOX",
+          "required": false,
+          "visible": true,
+          "order": 70,
+          "groupId": "sorting",
+          "defaultValue": null,
+          "lookup": null
+        },
+        "query:orderByAmount": {
+          "label": "Amount",
+          "type": "CHECKBOX",
+          "required": false,
+          "visible": true,
+          "order": 80,
+          "groupId": "sorting",
+          "defaultValue": null,
+          "lookup": null
+        }
+      },
+      "formats": [
+        "text/csv",
+        "application/json"
+      ],
+      "catalogGroupId": null,
+      "rules": [
+        {
+          "startParameter": "query:startDate",
+          "endParameter": "query:endDate",
+          "maxRangeDays": 90,
+          "requiredTogether": true,
+          "allowSameDay": true,
+          "allowFutureDates": false,
+          "quickRanges": true,
+          "defaultDays": 30
+        }
+      ]
+    },
+    "customers:customers": {
+      "enabled": false,
+      "name": "Customer Summary Report",
+      "category": "Customer Reports",
+      "description": "Generate customer summary by region.",
+      "groups": [
+        {
+          "id": "filters",
+          "label": "Report Filters",
+          "order": 10,
+          "columns": 2
+        }
+      ],
+      "fields": {
+        "body:region": {
+          "label": "Region",
+          "type": "SELECT",
+          "required": true,
+          "visible": true,
+          "order": 10,
+          "groupId": "filters",
+          "defaultValue": null,
+          "lookup": null
+        },
+        "body:customerIds": {
+          "label": "Customer IDs",
+          "type": "ARRAY",
+          "required": false,
+          "visible": true,
+          "order": 20,
+          "groupId": "filters",
+          "defaultValue": null,
+          "lookup": null
+        },
+        "body:active": {
+          "label": "Active",
+          "type": "CHECKBOX",
+          "required": false,
+          "visible": true,
+          "order": 30,
+          "groupId": "filters",
+          "defaultValue": null,
+          "lookup": null
+        }
+      },
+      "formats": [
+        "text/csv"
+      ],
+      "catalogGroupId": null
+    }
+  },
+  "published": {},
+  "history": {},
+  "groups": {},
+  "sources": [
+    {
+      "id": "orders",
+      "name": "Orders",
+      "specUrl": "http://localhost:8080/openapi/orders.json",
+      "baseUrl": "http://localhost:8080",
+      "authType": "NONE",
+      "credentialEnv": null,
+      "apiKeyHeader": null,
+      "enabled": true
+    },
+    {
+      "id": "customers",
+      "name": "Customers",
+      "specUrl": "http://localhost:8080/openapi/customers.json",
+      "baseUrl": "http://localhost:8080",
+      "authType": "NONE",
+      "credentialEnv": null,
+      "apiKeyHeader": null,
+      "enabled": true
+    }
+  ],
+  "audit": [],
+  "version": 0
+}

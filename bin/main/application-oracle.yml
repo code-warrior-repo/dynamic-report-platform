@@ -1,0 +1,5 @@
+portal:
+  oracle:
+    url: ${PORTAL_ORACLE_URL}
+    username: ${PORTAL_ORACLE_USERNAME}
+    password: ${PORTAL_ORACLE_PASSWORD}

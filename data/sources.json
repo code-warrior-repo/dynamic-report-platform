@@ -1,0 +1,22 @@
+[
+  {
+    "id": "orders",
+    "name": "Orders",
+    "specUrl": "http://localhost:8080/openapi/orders.json",
+    "baseUrl": "http://localhost:8080",
+    "authType": "NONE",
+    "credentialEnv": null,
+    "apiKeyHeader": null,
+    "enabled": true
+  },
+  {
+    "id": "customers",
+    "name": "Customers",
+    "specUrl": "http://localhost:8080/openapi/customers.json",
+    "baseUrl": "http://localhost:8080",
+    "authType": "NONE",
+    "credentialEnv": null,
+    "apiKeyHeader": null,
+    "enabled": true
+  }
+]
