@@ -15,14 +15,13 @@ import java.util.function.Function;
 @Service @Profile("oracle")
 public class OracleDocuments {
  @PersistenceContext private EntityManager em;
- @org.springframework.beans.factory.annotation.Value("${portal.oracle.migrate-v32:false}") private boolean migrateV32;
  private final ObjectMapper json;
  public OracleDocuments(ObjectMapper json){this.json=json;}
  private static String key(String value){try{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8)));}catch(Exception e){throw new IllegalStateException(e);}}
  private JsonNode parse(String value){try{return json.readTree(value);}catch(Exception e){throw new IllegalStateException("Invalid persisted JSON",e);}}
  private <T extends DocumentRow> List<T> rows(Class<T> type){return em.createQuery("select r from "+type.getSimpleName()+" r",type).getResultList();}
  private <T extends DocumentRow> ObjectNode object(Class<T> type){var out=json.createObjectNode();for(var r:rows(type))out.set(r.key,parse(r.payload));return out;}
- private AppConfigEntity metadata(String name,boolean lock){var row=em.find(AppConfigEntity.class,key(name),lock?LockModeType.PESSIMISTIC_WRITE:LockModeType.PESSIMISTIC_READ);if(row==null)throw new IllegalStateException("Missing Oracle metadata; execute V3.3 DDL");return row;}
+ private AppConfigEntity metadata(String name,boolean lock){var row=em.find(AppConfigEntity.class,key(name),lock?LockModeType.PESSIMISTIC_WRITE:LockModeType.PESSIMISTIC_READ);if(row==null)throw new IllegalStateException("Missing Oracle metadata; execute Oracle DDL");return row;}
  private long revision(AppConfigEntity row){return parse(row.payload).path("revision").asLong(-1);}
  private void advance(AppConfigEntity row,long value){row.update(row.id,row.key,json.createObjectNode().put("revision",value).toString());}
  private <T extends DocumentRow> void sync(Class<T> type,Map<String,JsonNode> before,Map<String,JsonNode> after){
@@ -59,16 +58,7 @@ public class OracleDocuments {
    sync(LookupConfigEntity.class,lookups(before),lookups(after));
    advance(meta,after.path("version").asLong());em.flush();
  }
- @Transactional public String types(){if(migrateV32)migrateLegacy();if(revision(metadata("types",false))<0)return null;var a=json.createArrayNode();rows(ParameterTypeEntity.class).stream().sorted(Comparator.comparing(r->r.key)).forEach(r->a.add(parse(r.payload)));return a.toString();}
+ @Transactional public String types(){if(revision(metadata("types",false))<0)return null;var a=json.createArrayNode();rows(ParameterTypeEntity.class).stream().sorted(Comparator.comparing(r->r.key)).forEach(r->a.add(parse(r.payload)));return a.toString();}
  @Transactional public void saveTypes(String previous,String next){var meta=metadata("types",true);var old=previous==null?Map.<String,JsonNode>of():indexed(parse(previous),n->n.path("id").asText());var current=map(object(ParameterTypeEntity.class));if(!old.equals(current)||(previous==null)!=(revision(meta)<0))throw new IllegalStateException("Database types changed; restart before editing");sync(ParameterTypeEntity.class,old,indexed(parse(next),n->n.path("id").asText()));advance(meta,revision(meta)+1);em.flush();}
- /** Opt-in database-to-database migration, invoked before the registry loads. Legacy tables are untouched. */
- private void migrateLegacy(){
-   var stateMeta=metadata("state",true);var typeMeta=metadata("types",true);
-   if(revision(stateMeta)>=0||revision(typeMeta)>=0)throw new IllegalStateException("V3.3 already initialized; remove migrate-v32 flag (migration never overwrites)");
-   String oldState=legacy("RP_PLATFORM_STATE");String oldTypes=legacy("RP_PARAMETER_TYPES");
-   if(oldState==null)throw new IllegalStateException("No V3.2 state to migrate");
-   saveState(null,oldState);if(oldTypes!=null)saveTypes(null,oldTypes);
- }
- private String legacy(String table){var result=em.createNativeQuery("SELECT PAYLOAD FROM "+table+" WHERE DOC_ID = 'CURRENT'").getResultList();if(result.isEmpty())return null;Object value=result.getFirst();if(value instanceof String text)return text;if(value instanceof java.sql.Clob clob){try(var reader=clob.getCharacterStream()){var writer=new java.io.StringWriter();reader.transferTo(writer);return writer.toString();}catch(Exception e){throw new IllegalStateException("Cannot read legacy CLOB",e);}}throw new IllegalStateException("Unexpected legacy payload type");}
  @Transactional public void operationalEvent(boolean execution,JsonNode payload){String id=payload.path("id").asText();DocumentRow row=execution?new ExecutionLogEntity():new SyncLogEntity();row.update(key(id),id,payload.toString());em.persist(row);}
 }

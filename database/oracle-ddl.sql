@@ -1,4 +1,4 @@
--- Oracle 19c+, execute once as schema owner. New V3.3 tables; legacy V3.2 tables are not dropped.
+-- Oracle 19c+, execute once as schema owner. Fresh installation; 13 tables.
 
 CREATE TABLE RP_API_SOURCE (
  DOC_ID VARCHAR2(64 CHAR) PRIMARY KEY,

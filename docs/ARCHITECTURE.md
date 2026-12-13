@@ -1,19 +1,2 @@
-# Publication model
-
-```mermaid
-flowchart TD
-  A[OpenAPI sources] --> B[Discovery and diff]
-  B --> C[Discovered definitions]
-  D[Admin workbench] --> E[Saved draft]
-  C --> F[Validate and publish]
-  E --> F
-  F --> G[Atomic JSON commit]
-  G --> H[Published snapshot]
-  H --> I[Report catalog and execution]
-  G --> J[Revision history and audit]
-  J --> F
-```
-
-Source refresh never implicitly enables a report or changes a published operation. Draft and published configuration are separately persisted. The synchronization lock serializes state mutations and file writes; network discovery runs outside that lock and confirms source configuration did not change before committing. The published report snapshot is selected once at the beginning of execution; source/group enablement is checked at lookup. In-flight executions are not cancelled on disable. Source settings are separately managed and not versioned with a report.
-
-The platform is intentionally a single-instance application until a repository abstraction and a transactional database replace the file implementation. Publication changes and historical snapshots are stored together. Administrative source configuration controls destinations; browser parameters cannot specify arbitrary report URLs. Keep egress controls at infrastructure level.
+# V4 architecture
+Next.js App Router static export (JavaScript/JSX and MUI) -> same-origin Spring MVC REST endpoints -> existing discovery, registry, validation, execution and publication services -> JSON or Oracle persistence. Gradle copies frontend/out into static classpath resources. Spring Security provides session authentication and CSRF tokens via /api/session. Native form submission streams downloads. The shared Fields component is used for report forms and designer preview. The browser layout preference uses localStorage, not server files or Oracle. The exported Next.js hydration scripts require inline script allowances in the current CSP; review CSP before production.

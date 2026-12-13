@@ -8,3 +8,4 @@ data/state-*.tmp
 
 data/platform-state.json
 data/parameter-types.json
+.DS_Store

@@ -19,5 +19,3 @@ spring:
   mvc:
     async:
       request-timeout: 70000
-  thymeleaf:
-    cache: true

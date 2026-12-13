@@ -4,14 +4,13 @@ plugins {
     id 'io.spring.dependency-management' version '1.1.7'
 }
 group = 'com.reportportal'
-version = '3.3.0'
+version = '4.0.0'
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 repositories { mavenCentral() }
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     runtimeOnly 'com.oracle.database.jdbc:ojdbc11'
-    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.security:spring-security-test'
@@ -22,4 +21,23 @@ test { useJUnitPlatform() }
 // Preserve method parameter names for Spring MVC binding.
 tasks.withType(JavaCompile).configureEach {
     options.compilerArgs.add("-parameters")
+}
+
+// Node 22/npm required at build time only. Generate and commit a lockfile for reproducible CI.
+def npm = org.gradle.internal.os.OperatingSystem.current().isWindows() ? 'npm.cmd' : 'npm'
+tasks.register('frontendInstall', Exec) {
+    workingDir 'frontend'
+    commandLine npm, (file('frontend/package-lock.json').exists() ? 'ci' : 'install'), '--no-audit', '--no-fund'
+}
+tasks.register('frontendBuild', Exec) {
+    dependsOn frontendInstall
+    workingDir 'frontend'
+    environment 'NEXT_PUBLIC_MOCK_API', 'false'
+    commandLine npm, 'run', 'build'
+    inputs.dir 'frontend/src'
+    outputs.dir 'frontend/out'
+}
+tasks.named('processResources') {
+    dependsOn frontendBuild
+    from('frontend/out') { into 'static' }
 }

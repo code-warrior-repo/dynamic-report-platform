@@ -10,6 +10,3 @@ server:
       cookie:
         secure: true
   forward-headers-strategy: none
-spring:
-  thymeleaf:
-    cache: true
