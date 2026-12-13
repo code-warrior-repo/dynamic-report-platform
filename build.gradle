@@ -1,18 +1,20 @@
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '3.5.8'
+    id 'org.springframework.boot' version '4.2.0'
     id 'io.spring.dependency-management' version '1.1.7'
 }
 group = 'com.reportportal'
-version = '4.0.0'
+version = '4.1.0'
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 repositories { mavenCentral() }
 dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-jackson2'
     runtimeOnly 'com.oracle.database.jdbc:ojdbc11'
     implementation 'org.springframework.boot:spring-boot-starter-security'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testImplementation 'org.springframework.security:spring-security-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
@@ -35,6 +37,9 @@ tasks.register('frontendBuild', Exec) {
     environment 'NEXT_PUBLIC_MOCK_API', 'false'
     commandLine npm, 'run', 'build'
     inputs.dir 'frontend/src'
+    inputs.file 'frontend/package.json'
+    inputs.file 'frontend/next.config.mjs'
+    inputs.file('frontend/package-lock.json').optional()
     outputs.dir 'frontend/out'
 }
 tasks.named('processResources') {

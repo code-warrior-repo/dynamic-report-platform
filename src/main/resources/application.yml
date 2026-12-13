@@ -16,6 +16,9 @@ portal:
   user-password: ${PORTAL_USER_PASSWORD:user-demo}
   mock-enabled: ${PORTAL_MOCK_ENABLED:true}
 spring:
+  http:
+    converters:
+      preferred-json-mapper: jackson2
   mvc:
     async:
       request-timeout: 70000
