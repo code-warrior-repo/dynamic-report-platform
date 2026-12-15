@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.*;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.context.SecurityContextHolder;
+
 import java.nio.file.*;
 import java.time.Instant;
 import java.util.*;
@@ -90,7 +90,7 @@ public class Registry {
         Path tmp=Files.createTempFile(dir,"platform-",".tmp");try{json.writerWithDefaultPrettyPrinter().writeValue(tmp.toFile(),next);try(var ch=java.nio.channels.FileChannel.open(tmp,StandardOpenOption.WRITE)){ch.force(true);}Files.move(tmp,dir.resolve("platform-state.json"),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);state=next;}finally{Files.deleteIfExists(tmp);}
     }
     public synchronized void businessEvent(String action,String target)throws Exception{commit(state.discovered(),state.drafts(),state.published(),state.history(),state.groups(),state.sources(),action,target);}
-    private static String actor(){var a=SecurityContextHolder.getContext().getAuthentication();return a==null?"system":a.getName();}
+    private static String actor(){return LocalAuth.actor();}
     private static Config defaults(){return new Config(false,null,null,List.of(),Map.of());}
     private static Map<String,Report> discovered(Store s){var out=new HashMap<String,Report>();s.discovered().values().forEach(rs->rs.forEach(r->out.put(r.id(),r)));return out;}
     private Report definition(String id){Report r=discovered(state).get(id);if(r==null)throw new IllegalArgumentException("Report not in latest specification");return r;}

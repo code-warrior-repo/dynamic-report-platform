@@ -4,7 +4,7 @@ plugins {
     id 'io.spring.dependency-management' version '1.1.7'
 }
 group = 'com.reportportal'
-version = '4.1.0'
+version = '4.22.0'
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 repositories { mavenCentral() }
 dependencies {
@@ -12,10 +12,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-jackson2'
     runtimeOnly 'com.oracle.database.jdbc:ojdbc11'
-    implementation 'org.springframework.boot:spring-boot-starter-security'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
-    testImplementation 'org.springframework.security:spring-security-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 test { useJUnitPlatform() }
@@ -45,4 +43,22 @@ tasks.register('frontendBuild', Exec) {
 tasks.named('processResources') {
     dependsOn frontendBuild
     from('frontend/out') { into 'static' }
+}
+
+// Compile only the two dependency-free Java password utility classes.
+tasks.register('compilePasswordUtility', JavaCompile) {
+    source = fileTree('src/main/java/com/reportportal/auth') {
+        include 'PasswordHasher.java', 'PasswordHashGenerator.java'
+    }
+    classpath = files()
+    destinationDirectory = layout.buildDirectory.dir('password-utility')
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register('generatePasswordHash') {
+    dependsOn 'compilePasswordUtility'
+    doLast {
+        // Gradle may not forward a terminal to a child JVM; run the command directly.
+        println 'Run this command in your interactive terminal (password input is hidden):'
+        println 'java -cp build/password-utility com.reportportal.auth.PasswordHashGenerator'
+    }
 }

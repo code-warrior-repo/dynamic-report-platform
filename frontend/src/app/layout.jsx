@@ -1,4 +1,5 @@
 import {AppRouterCacheProvider} from '@mui/material-nextjs/v15-appRouter';
+import AuthGuard from '../components/AuthGuard';
 import Providers from '../theme/Providers';
 export const metadata={title:'Report Platform',description:'Enterprise reporting'};
-export default function RootLayout({children}){return <html lang="en"><body><AppRouterCacheProvider><Providers>{children}</Providers></AppRouterCacheProvider></body></html>}
+export default function RootLayout({children}){return <html lang="en"><body><AppRouterCacheProvider><Providers><AuthGuard>{children}</AuthGuard></Providers></AppRouterCacheProvider></body></html>}

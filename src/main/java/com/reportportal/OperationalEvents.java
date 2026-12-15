@@ -23,7 +23,7 @@ public class OperationalEvents {
   if(oracle&&database==null)throw new IllegalStateException("Oracle persistence unavailable");
   this.dir=oracle?null:Path.of(directory);
  }
- static String actor(){var auth=org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();return auth==null?"system":auth.getName();}
+ static String actor(){return LocalAuth.actor();}
  /** No sensitive parameters, credentials, response contents, or raw exception messages. */
  public synchronized void record(boolean execution,String eventId,String target,String actor,String action,String status,String format,long started,long bytes){
   var event=json.createObjectNode().put("id",eventId).put("timestamp",Instant.now().toString()).put("target",target).put("actor",actor).put("action",action).put("status",status).put("durationMs",Math.max(0,(System.nanoTime()-started)/1_000_000L)).put("bytes",bytes);

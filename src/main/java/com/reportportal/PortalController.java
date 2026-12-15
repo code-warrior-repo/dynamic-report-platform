@@ -15,7 +15,6 @@ class PortalController {
  @ModelAttribute("businessZone") String businessZone(){return java.time.ZoneId.of(businessZone).getId();}
  @GetMapping("/") String home(){return "forward:/index.html";}
  @GetMapping({"/admin","/admin/"}) String admin(){return "forward:/admin/index.html";}
- @GetMapping("/api/session") @ResponseBody Map<String,Object> session(org.springframework.security.web.csrf.CsrfToken csrf,org.springframework.security.core.Authentication auth){return Map.of("csrf",csrf.getToken(),"header",csrf.getHeaderName(),"username",auth.getName(),"admin",auth.getAuthorities().stream().anyMatch(a->a.getAuthority().equals("ROLE_ADMIN")),"businessZone",businessZone());}
  @GetMapping("/api/reports") @ResponseBody List<EffectiveReport> reports(){return registry.list(false);}
  @GetMapping("/api/admin/reports") @ResponseBody List<EffectiveReport> all(){return registry.list(true);}
  @GetMapping("/api/admin/sources") @ResponseBody List<Source> sources(){return registry.sources();}
