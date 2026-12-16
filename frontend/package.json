@@ -1,10 +1,12 @@
 {
   "name": "report-platform-ui",
-  "version": "4.22.0",
+  "version": "4.24.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build"
+    "build": "next build",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "next": "16.5.1",
@@ -17,5 +19,8 @@
     "@mui/material-nextjs": "9.6.0",
     "@emotion/cache": "11.14.0",
     "@emotion/server": "11.11.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
   }
 }

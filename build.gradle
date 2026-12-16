@@ -4,7 +4,7 @@ plugins {
     id 'io.spring.dependency-management' version '1.1.7'
 }
 group = 'com.reportportal'
-version = '4.22.0'
+version = '4.24.0'
 java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 repositories { mavenCentral() }
 dependencies {
@@ -23,11 +23,16 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs.add("-parameters")
 }
 
-// Node 22/npm required at build time only. Generate and commit a lockfile for reproducible CI.
+// Node 22/npm required at build time only. Release builds require a committed npm lockfile.
 def npm = org.gradle.internal.os.OperatingSystem.current().isWindows() ? 'npm.cmd' : 'npm'
 tasks.register('frontendInstall', Exec) {
     workingDir 'frontend'
-    commandLine npm, (file('frontend/package-lock.json').exists() ? 'ci' : 'install'), '--no-audit', '--no-fund'
+    doFirst {
+        if (!file('frontend/package-lock.json').isFile()) {
+            throw new GradleException('Missing frontend/package-lock.json. Resolve dependencies explicitly with npm install --package-lock-only in frontend, review and commit the lockfile before building.')
+        }
+    }
+    commandLine npm, 'ci', '--no-audit', '--no-fund'
 }
 tasks.register('frontendBuild', Exec) {
     dependsOn frontendInstall
@@ -62,3 +67,11 @@ tasks.register('generatePasswordHash') {
         println 'java -cp build/password-utility com.reportportal.auth.PasswordHashGenerator'
     }
 }
+
+// JavaScript unit tests are part of the normal release check.
+tasks.register('frontendTest', Exec) {
+    workingDir 'frontend'
+    commandLine npm, 'test'
+}
+tasks.named('check') { dependsOn frontendTest }
+tasks.named('bootJar') { dependsOn tasks.named('check') }

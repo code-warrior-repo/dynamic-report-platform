@@ -1,8 +1,10 @@
 server:
   port: ${PORT:8080}
+  shutdown: graceful
   servlet:
     session:
       timeout: ${PORTAL_SESSION_TIMEOUT:30m}
+      tracking-modes: cookie
       cookie:
         http-only: true
         same-site: lax
@@ -26,7 +28,12 @@ portal:
         password-hash: "${PORTAL_USER_PASSWORD_HASH:600000:80469806de3d48e971c834581031adf3:fefb59c547c0f710d2ff36304579c92708239d0f4931534efa804cad225ab5c2}"
         roles: [REPORTER]
   mock-enabled: ${PORTAL_MOCK_ENABLED:true}
+logging:
+  pattern:
+    level: "%5p [correlationId=%X{correlationId:-}]"
 spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
   http:
     converters:
       preferred-json-mapper: jackson2

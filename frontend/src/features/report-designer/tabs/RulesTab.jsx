@@ -1,0 +1,7 @@
+'use client';
+import {Box,Button,Checkbox,FormControlLabel,Paper,Radio,Stack,Typography} from '@mui/material';
+import {txt,sel,check} from '../formControls.jsx';
+import {api,query,formatLabel} from '../../../services/apiClient.js';
+export default function RulesTab({config,update,dates}) {
+  return (<Stack spacing={2}>{config.rules.map((r,i)=>{const patch=p=>update({rules:config.rules.map((x,j)=>j===i?{...x,...p}:x)});return <Paper key={i} variant="outlined" sx={{p:2}}><Stack spacing={2}><Typography fontWeight={600}>Date range</Typography>{sel('Start date',r.startParameter,v=>patch({startParameter:v}),dates)}{sel('End date',r.endParameter,v=>patch({endParameter:v}),dates)}{txt('Maximum days',r.maxRangeDays,v=>patch({maxRangeDays:v?Number(v):null}),{type:'number'})}{txt('Default days',r.defaultDays,v=>patch({defaultDays:v?Number(v):null}),{type:'number'})}{['requiredTogether','allowSameDay','allowFutureDates','quickRanges'].map(k=><Box key={k}>{check(k,r[k],v=>patch({[k]:v}))}</Box>)}<Button color="error" onClick={()=>update({rules:config.rules.filter((_,j)=>i!==j)})}>Remove rule</Button></Stack></Paper>})}<Button disabled={dates.length<2} onClick={()=>update({rules:[...config.rules,{startParameter:dates[0][0],endParameter:dates[1][0],maxRangeDays:90,requiredTogether:true,allowSameDay:true,allowFutureDates:false,quickRanges:true,defaultDays:7}]})}>Add date range</Button></Stack>);
+}

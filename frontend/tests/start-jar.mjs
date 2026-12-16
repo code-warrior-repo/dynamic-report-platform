@@ -1,0 +1,13 @@
+import {spawn} from 'node:child_process';
+import {mkdtempSync,readFileSync,writeFileSync,rmSync,existsSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+const jar=resolve('../build/libs/dynamic-report-platform-4.24.0.jar');
+if(!existsSync(jar))throw Error('Build the executable JAR with gradle bootJar first');
+const dir=mkdtempSync(join(tmpdir(),'report-platform-e2e-'));
+const sources=JSON.parse(readFileSync('../data/sources.json','utf8')).map(s=>({...s,specUrl:s.specUrl.replace(':8080',':18080'),baseUrl:s.baseUrl.replace(':8080',':18080')}));
+writeFileSync(join(dir,'sources.json'),JSON.stringify(sources));
+const child=spawn('java',['-jar',jar,'--server.port=18080','--server.address=127.0.0.1','--spring.profiles.active=default','--portal.production=false','--portal.mock-enabled=true','--portal.allowed-origins=http://localhost:18080','--portal.data-dir='+dir],{stdio:'inherit',env:{...process.env,PORTAL_SESSION_TIMEOUT:'30m',PORTAL_ADMIN_PASSWORD_HASH:'600000:4d6cc9b7d3a2633aeef83752b5c94cb9:4a60dd00f6e992f4d1bd4ccb489c7e5e68a40f3f6d10d46875e6877d18fd97e6',PORTAL_USER_PASSWORD_HASH:'600000:80469806de3d48e971c834581031adf3:fefb59c547c0f710d2ff36304579c92708239d0f4931534efa804cad225ab5c2'}});
+child.on('error',e=>{console.error(e);rmSync(dir,{recursive:true,force:true});process.exitCode=1;});
+child.on('exit',code=>{rmSync(dir,{recursive:true,force:true});process.exitCode=code??0;});
+for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>child.kill(signal));

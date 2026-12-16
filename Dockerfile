@@ -7,10 +7,10 @@ RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
 USER gradle
 WORKDIR /workspace
 COPY --chown=gradle:gradle . .
-RUN gradle --no-daemon clean bootJar -x test
+RUN gradle --no-daemon clean check bootJar
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=build /workspace/build/libs/dynamic-report-platform-4.22.0.jar /app/app.jar
+COPY --from=build /workspace/build/libs/dynamic-report-platform-4.24.0.jar /app/app.jar
 USER 10001:10001
 ENV SPRING_PROFILES_ACTIVE=prod,oracle
 EXPOSE 8080
